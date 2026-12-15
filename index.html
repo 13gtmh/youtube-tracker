@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shorts Studio Hub — 4-Channel Command Center</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for Visual Analytics Comparison -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        studio: {
+                            bg: '#0f172a',
+                            card: '#1e293b',
+                            border: '#334155',
+                            crimson: '#ff0033',
+                            blue: '#38bdf8'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-[#0f172a] text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-[#ff0033] selection:text-white">
+
+    <!-- Toast Notification Banner (Replaces alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-30 bg-[#0f172a]/90 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Brand Identity -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#ff0033] to-rose-700 flex items-center justify-center shadow-lg shadow-rose-950/50 shrink-0">
+                    <i data-lucide="play" class="w-5 h-5 text-white fill-white ml-0.5"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-white flex items-center gap-2">
+                        Mystery &amp; Horror Shorts Hub
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#ff0033]/15 text-[#ff0033] border border-[#ff0033]/30">
+                            4-CHANNEL NETWORK
+                        </span>
+                    </h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">Highway 3 AM &bull; Eerie Encounters &bull; Hexes &amp; Horrors &bull; The Unexplainable</p>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="openEditModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs sm:text-sm font-medium border border-slate-700 transition-all cursor-pointer">
+                    <i data-lucide="sliders-horizontal" class="w-4 h-4 text-[#38bdf8]"></i>
+                    <span>Edit Channels</span>
+                </button>
+                <button onclick="syncLiveViews()" id="header-sync-btn" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#ff0033] hover:bg-rose-600 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-rose-950/40 transition-all cursor-pointer">
+                    <i data-lucide="refresh-cw" class="w-4 h-4" id="sync-icon"></i>
+                    <span class="hidden sm:inline">Sync Live Views</span>
+                    <span class="sm:hidden">Sync</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+        <!-- KPI Summary Header -->
+        <section aria-label="Key Performance Indicators" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Total Combined Views -->
+            <div class="bg-[#1e293b] border border-slate-800 rounded-2xl p-5 shadow-sm relative overflow-hidden">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Combined Total Views</span>
+                    <div class="p-2 rounded-xl bg-[#ff0033]/10 text-[#ff0033]">
+                        <i data-lucide="eye" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <p id="kpi-total-views" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">0</p>
+                </div>
+                <p id="kpi-sync-status" class="mt-1.5 text-xs text-slate-400 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span>Tracking manual entries</span>
+                </p>
+            </div>
+
+            <!-- Top Performing Channel -->
+            <div class="bg-[#1e293b] border border-slate-800 rounded-2xl p-5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Top Performing Channel</span>
+                    <div class="p-2 rounded-xl bg-amber-500/10 text-amber-400">
+                        <i data-lucide="trophy" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <p id="kpi-top-channel" class="text-xl sm:text-2xl font-bold text-white truncate">—</p>
+                </div>
+                <p id="kpi-top-share" class="mt-1.5 text-xs text-[#38bdf8] font-medium">0% of total views</p>
+            </div>
+
+            <!-- Total Subscribers Across Network -->
+            <div class="bg-[#1e293b] border border-slate-800 rounded-2xl p-5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Network Subscribers</span>
+                    <div class="p-2 rounded-xl bg-[#38bdf8]/10 text-[#38bdf8]">
+                        <i data-lucide="users" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <p id="kpi-total-subs" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">7</p>
+                </div>
+                <p class="mt-1.5 text-xs text-slate-400">Across 4 active channels (1 Owner, 3 Editor)</p>
+            </div>
+
+            <!-- Quick Backup & JSON Controls -->
+            <div class="bg-[#1e293b] border border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Workspace Backup</span>
+                    <div class="p-2 rounded-xl bg-emerald-500/10 text-emerald-400">
+                        <i data-lucide="database" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-400 my-2">Auto-saved locally. Export or restore your 4-channel setup anytime.</p>
+                <div class="flex items-center gap-2">
+                    <button onclick="exportConfig()" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition cursor-pointer">
+                        <i data-lucide="download" class="w-3.5 h-3.5 text-[#38bdf8]"></i>
+                        Export JSON
+                    </button>
+                    <label class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition cursor-pointer">
+                        <i data-lucide="upload" class="w-3.5 h-3.5 text-emerald-400"></i>
+                        Import
+                        <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importConfig(event)">
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 1: Quick-Access Embedded Channel Cards -->
+        <section aria-label="Channel Quick-Access Launchpad" class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                        <i data-lucide="zap" class="w-5 h-5 text-[#ff0033]"></i>
+                        Quick-Access Channel Embeds
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-400">One-click deep links to each channel's Shorts feed, Studio, or inline featured Short preview.</p>
+                </div>
+                <button onclick="openEditModal()" class="self-start sm:self-auto text-xs font-semibold text-[#38bdf8] hover:text-sky-300 flex items-center gap-1 cursor-pointer">
+                    <span>Configure URLs & Featured Video IDs</span>
+                    <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+
+            <!-- 4 Channel Cards Grid -->
+            <div id="channel-cards-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+                <!-- Dynamically rendered via JS -->
+            </div>
+        </section>
+
+        <!-- Section 2: Views Per Channel Analytics Grid & Chart Toggle -->
+        <section aria-label="Views Per Channel Comparison" class="bg-[#1e293b] border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-6 shadow-md">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                        <i data-lucide="layout-grid" class="w-5 h-5 text-[#38bdf8]"></i>
+                        Views Per Channel Breakdown
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-400">Compare total reach, share percentage, and channel performance across all 4 slots.</p>
+                </div>
+
+                <!-- Sort & View Controls -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <!-- Sort Selector -->
+                    <select id="sort-select" onchange="renderDashboard()" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs font-medium rounded-xl px-3 py-2 focus:outline-none focus:border-[#38bdf8]">
+                        <option value="default">Sort: Channel Order (1–4)</option>
+                        <option value="views-desc">Sort: Highest Views</option>
+                        <option value="views-asc">Sort: Lowest Views</option>
+                        <option value="subs-desc">Sort: Most Subscribers</option>
+                        <option value="name">Sort: Alphabetical</option>
+                    </select>
+
+                    <!-- View Mode Switcher -->
+                    <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-700">
+                        <button id="btn-view-grid" onclick="setAnalyticsMode('grid')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#38bdf8] text-slate-950 transition cursor-pointer">
+                            <i data-lucide="grid" class="w-3.5 h-3.5"></i>
+                            <span>Grid View</span>
+                        </button>
+                        <button id="btn-view-chart" onclick="setAnalyticsMode('chart')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer">
+                            <i data-lucide="bar-chart-2" class="w-3.5 h-3.5"></i>
+                            <span>Bar Chart</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid View Container -->
+            <div id="views-grid-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Dynamically populated via JS -->
+            </div>
+
+            <!-- Chart View Container (Hidden by default) -->
+            <div id="views-chart-container" class="hidden">
+                <div class="w-full h-72 sm:h-80 bg-slate-900/60 rounded-xl p-4 border border-slate-800">
+                    <canvas id="viewsComparisonChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 py-6 mt-8 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p>Mystery &amp; Horror Shorts Hub &bull; Local-first Creator Analytics &amp; Launchpad</p>
+            <button onclick="resetDemoData()" class="text-slate-400 hover:text-[#ff0033] underline underline-offset-4 transition cursor-pointer">
+                Reset to Default 4 Channels
+            </button>
+        </div>
+    </footer>
+
+    <!-- Edit Channels & API Key Modal -->
+    <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-[#1e293b] border border-slate-700 rounded-2xl max-w-4xl w-full shadow-2xl overflow-hidden my-8">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-[#38bdf8]/15 text-[#38bdf8] flex items-center justify-center">
+                        <i data-lucide="settings-2" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold text-white">Configure Your 4 Shorts Channels</h3>
+                        <p class="text-xs text-slate-400">Customize links, manual view counts, featured Short IDs, or connect YouTube Data API v3.</p>
+                    </div>
+                </div>
+                <button onclick="closeEditModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 space-y-6 max-h-[75vh] overflow-y-auto">
+                <!-- Optional YouTube Data API Key Box -->
+                <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <label for="api-key-input" class="text-xs font-bold uppercase tracking-wider text-[#38bdf8] flex items-center gap-1.5">
+                            <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+                            Optional: YouTube Data API v3 Key
+                        </label>
+                        <span class="text-[11px] text-slate-400">Leave blank to track manually without an API key</span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="password" id="api-key-input" placeholder="AIzaSy..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#38bdf8]">
+                        <button type="button" onclick="toggleApiKeyVisibility()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300 border border-slate-700 cursor-pointer">
+                            Show/Hide
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4 Channel Forms Grid -->
+                <div id="modal-channels-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Dynamically injected channel input cards -->
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-4 bg-slate-900/90 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-end gap-3">
+                <button onclick="closeEditModal()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-medium text-slate-300 transition cursor-pointer">
+                    Cancel
+                </button>
+                <button onclick="saveChannelSettings()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#ff0033] hover:bg-rose-600 text-sm font-semibold text-white shadow-lg shadow-rose-950/40 transition cursor-pointer">
+                    Save & Update Dashboard
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. STATE MANAGEMENT & USER CHANNELS DATA
+        // =========================================================================
+        const STORAGE_KEY = 'shorts_studio_hub_horror_network_v2';
+
+        const DEFAULT_STATE = {
+            apiKey: '',
+            lastSynced: null,
+            channels: [
+                {
+                    id: 'ch-1',
+                    name: 'Highway 3 AM',
+                    handle: '@Highway3AM',
+                    url: 'https://www.youtube.com/@Highway3AM',
+                    role: 'Owner',
+                    channelId: '',
+                    views: 0,
+                    subscribers: 1,
+                    videos: 0,
+                    featuredShortId: '',
+                    accentColor: '#f59e0b',
+                    iconName: 'moon',
+                    tagline: 'Late-night highway mysteries & 3 AM encounters'
+                },
+                {
+                    id: 'ch-2',
+                    name: 'Eerie Encounters',
+                    handle: '@EerieEncountersEx5',
+                    url: 'https://www.youtube.com/@EerieEncountersEx5',
+                    role: 'Editor',
+                    channelId: '',
+                    views: 0,
+                    subscribers: 1,
+                    videos: 0,
+                    featuredShortId: '',
+                    accentColor: '#10b981',
+                    iconName: 'flashlight',
+                    tagline: 'Unsettling sightings & paranormal field footage'
+                },
+                {
+                    id: 'ch-3',
+                    name: 'Hexes & Horrors',
+                    handle: '@HexesNHorrors',
+                    url: 'https://www.youtube.com/@HexesNHorrors',
+                    role: 'Editor',
+                    channelId: '',
+                    views: 0,
+                    subscribers: 4,
+                    videos: 0,
+                    featuredShortId: '',
+                    accentColor: '#ff0033',
+                    iconName: 'flame',
+                    tagline: 'Dark folklore, curses & supernatural horror shorts'
+                },
+                {
+                    id: 'ch-4',
+                    name: 'The Unexplainable',
+                    handle: '@TheUnexplainable640',
+                    url: 'https://www.youtube.com/@TheUnexplainable640',
+                    role: 'Editor',
+                    channelId: '',
+                    views: 0,
+                    subscribers: 1,
+                    videos: 0,
+                    featuredShortId: '',
+                    accentColor: '#38bdf8',
+                    tagline: 'Bizarre phenomena & unsolved mysteries'
+                }
+            ]
+        };
+
+        let appState = loadState();
+        let activeAnalyticsMode = 'grid'; // 'grid' | 'chart'
+        let comparisonChart = null;
+        let openEmbedPreviews = {}; // Tracks which cards currently have inline Short iframe open
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+                const parsed = JSON.parse(raw);
+                if (!parsed.channels || parsed.channels.length !== 4) {
+                    return JSON.parse(JSON.stringify(DEFAULT_STATE));
+                }
+                return parsed;
+            } catch (err) {
+                console.error('Failed to load state from localStorage:', err);
+                return JSON.parse(JSON.stringify(DEFAULT_STATE));
+            }
+        }
+
+        function persistState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (err) {
+                showToast('Could not save to browser storage.', 'error');
+            }
+        }
+
+        // =========================================================================
+        // 2. FORMATTING & URL HELPERS
+        // =========================================================================
+        function formatCompactNumber(num) {
+            const n = Number(num) || 0;
+            if (n >= 1_000_000_000) return (n / 1_000_000_000).toFixed(2).replace(/\.00$/, '') + 'B';
+            if (n >= 1_000_000) return (n / 1_000_000).toFixed(2).replace(/\.00$/, '') + 'M';
+            if (n >= 1_000) return (n / 1_000).toFixed(1).replace(/\.0$/, '') + 'K';
+            return n.toLocaleString();
+        }
+
+        function formatExactNumber(num) {
+            return (Number(num) || 0).toLocaleString();
+        }
+
+        function normalizeChannelUrl(rawUrl, handle) {
+            let clean = (rawUrl || '').trim();
+            if (!clean && handle) {
+                const h = handle.startsWith('@') ? handle : `@${handle}`;
+                return `https://www.youtube.com/${h}`;
+            }
+            if (clean && !/^https?:\/\//i.test(clean)) {
+                if (clean.startsWith('@')) {
+                    clean = `https://www.youtube.com/${clean}`;
+                } else {
+                    clean = `https://${clean}`;
+                }
+            }
+            return clean.replace(/\/+$/, '');
+        }
+
+        function buildShortsFeedUrl(channelUrl) {
+            const base = channelUrl.replace(/\/(shorts|videos|featured|streams)$/i, '');
+            return `${base}/shorts`;
+        }
+
+        function extractHandleFromUrl(url, fallbackHandle) {
+            if (fallbackHandle && fallbackHandle.trim()) {
+                return fallbackHandle.startsWith('@') ? fallbackHandle.trim() : `@${fallbackHandle.trim()}`;
+            }
+            const match = (url || '').match(/youtube\.com\/(@[^/?#]+)/i);
+            return match ? match[1] : '@channel';
+        }
+
+        function extractYouTubeVideoId(input) {
+            const val = (input || '').trim();
+            if (!val) return '';
+            // Match /shorts/ID, youtu.be/ID, watch?v=ID, or /embed/ID
+            const patterns = [
+                /youtube\.com\/shorts\/([a-zA-Z0-9_-]{6,})/i,
+                /youtu\.be\/([a-zA-Z0-9_-]{6,})/i,
+                /[?&]v=([a-zA-Z0-9_-]{6,})/i,
+                /youtube\.com\/embed\/([a-zA-Z0-9_-]{6,})/i
+            ];
+            for (const regex of patterns) {
+                const match = val.match(regex);
+                if (match && match[1]) return match[1];
+            }
+            return val;
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // =========================================================================
+        // 3. TOAST NOTIFICATIONS & CLIPBOARD COPY
+        // =========================================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+                error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+                info: 'bg-slate-900/95 border-slate-700 text-slate-100'
+            };
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function copyLinkToClipboard(url, label) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = url;
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(`Copied ${label} link to clipboard!`, 'success');
+            } catch (e) {
+                showToast('Unable to copy link.', 'error');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // =========================================================================
+        // 4. RENDERING DASHBOARD (KPIs, EMBED CARDS, ANALYTICS GRID & CHART)
+        // =========================================================================
+        function renderDashboard() {
+            const channels = appState.channels;
+            const totalViews = channels.reduce((sum, ch) => sum + (Number(ch.views) || 0), 0);
+            const totalSubs = channels.reduce((sum, ch) => sum + (parseInt(ch.subscribers, 10) || 0), 0);
+            const avgViews = channels.length ? Math.round(totalViews / channels.length) : 0;
+
+            // Identify top channel (by views, falling back to subscribers if views are all 0)
+            let topChannel = channels[0];
+            channels.forEach(ch => {
+                const chViews = Number(ch.views) || 0;
+                const topViews = Number(topChannel.views) || 0;
+                if (chViews > topViews) {
+                    topChannel = ch;
+                } else if (chViews === 0 && topViews === 0 && (parseInt(ch.subscribers, 10) || 0) > (parseInt(topChannel.subscribers, 10) || 0)) {
+                    topChannel = ch;
+                }
+            });
+            const topShare = totalViews > 0 ? ((Number(topChannel.views) / totalViews) * 100).toFixed(1) : '0.0';
+
+            // Update KPI Header
+            document.getElementById('kpi-total-views').textContent = formatExactNumber(totalViews);
+            document.getElementById('kpi-top-channel').textContent = topChannel ? topChannel.name : '—';
+            document.getElementById('kpi-top-share').textContent = totalViews > 0
+                ? `${topShare}% of total views (${formatCompactNumber(topChannel?.views || 0)})`
+                : `Leading subs: ${parseInt(topChannel?.subscribers, 10) || 0} (${topChannel?.handle || ''})`;
+            document.getElementById('kpi-total-subs').textContent = formatExactNumber(totalSubs);
+
+            const syncStatusEl = document.getElementById('kpi-sync-status');
+            if (appState.lastSynced) {
+                syncStatusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Live API synced: ${escapeHtml(appState.lastSynced)}</span>`;
+            } else {
+                syncStatusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Ready for live sync or manual entry</span>`;
+            }
+
+            renderQuickAccessCards(totalViews);
+            renderViewsBreakdown(totalViews, avgViews);
+            lucide.createIcons();
+        }
+
+        function renderQuickAccessCards(totalViews) {
+            const grid = document.getElementById('channel-cards-grid');
+            grid.innerHTML = appState.channels.map((ch, idx) => {
+                const channelUrl = normalizeChannelUrl(ch.url, ch.handle);
+                const shortsUrl = buildShortsFeedUrl(channelUrl);
+                const studioUrl = ch.channelId ? `https://studio.youtube.com/channel/${encodeURIComponent(ch.channelId)}` : 'https://studio.youtube.com';
+                const handle = extractHandleFromUrl(channelUrl, ch.handle);
+                const videoId = extractYouTubeVideoId(ch.featuredShortId);
+                const hasVideoId = Boolean(videoId);
+                const isEmbedOpen = Boolean(openEmbedPreviews[ch.id]);
+                const subCount = parseInt(ch.subscribers, 10) || 0;
+                const roleLabel = ch.role || 'Editor';
+                const roleBadgeClass = roleLabel.toLowerCase() === 'owner'
+                    ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                    : 'bg-slate-950/70 text-slate-300 border-slate-700/70';
+
+                return `
+                <article class="bg-[#1e293b] border border-slate-800 hover:border-slate-700 rounded-2xl overflow-hidden flex flex-col justify-between shadow-md transition-all group">
+                    <div>
+                        <!-- Embedded Rich Link Preview Banner -->
+                        <div class="relative h-28 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 p-4 flex flex-col justify-between border-b border-slate-800/80 overflow-hidden">
+                            <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full opacity-25 blur-xl pointer-events-none" style="background-color: ${escapeHtml(ch.accentColor || '#ff0033')}"></div>
+                            
+                            <div class="flex items-center justify-between z-10">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ${roleBadgeClass}">
+                                    ${escapeHtml(roleLabel)}
+                                </span>
+                                <div class="flex items-center gap-1.5">
+                                    <a href="${escapeHtml(studioUrl)}" target="_blank" rel="noopener noreferrer" title="Open YouTube Studio" class="p-1.5 rounded-lg bg-slate-950/70 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/70 transition">
+                                        <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
+                                    </a>
+                                    <button onclick="copyLinkToClipboard('${escapeHtml(shortsUrl)}', '${escapeHtml(ch.name)} Shorts')" title="Copy Shorts Feed URL" class="p-1.5 rounded-lg bg-slate-950/70 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/70 transition cursor-pointer">
+                                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Channel Identity Row -->
+                            <div class="flex items-center gap-3 z-10">
+                                <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white shadow-inner shrink-0 border border-white/15" style="background-color: ${escapeHtml(ch.accentColor || '#ff0033')}">
+                                    <i data-lucide="${escapeHtml(ch.iconName || 'play')}" class="w-5 h-5"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <a href="${escapeHtml(channelUrl)}" target="_blank" rel="noopener noreferrer" class="block font-bold text-white text-sm sm:text-base truncate hover:text-[#38bdf8] transition">
+                                        ${escapeHtml(ch.name)}
+                                    </a>
+                                    <p class="text-xs text-slate-400 truncate">${escapeHtml(handle)}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card Body: Tagline, Stats & Embedded Short Player Drawer -->
+                        <div class="p-4 space-y-3">
+                            <p class="text-xs text-slate-300 line-clamp-2 min-h-[2rem]">
+                                ${escapeHtml(ch.tagline || 'YouTube Shorts creator channel')}
+                            </p>
+
+                            <!-- Mini Quick Stats -->
+                            <div class="grid grid-cols-2 gap-2 bg-slate-900/70 rounded-xl p-2.5 border border-slate-800/80">
+                                <div>
+                                    <span class="block text-[10px] uppercase tracking-wider text-slate-400">Total Views</span>
+                                    <span class="text-sm font-bold text-white">${formatCompactNumber(ch.views)}</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[10px] uppercase tracking-wider text-slate-400">Subscribers</span>
+                                    <span class="text-sm font-bold text-slate-200">${subCount} ${subCount === 1 ? 'sub' : 'subs'}</span>
+                                </div>
+                            </div>
+
+                            <!-- Embedded Featured Short Player Drawer -->
+                            <div class="pt-1">
+                                <button onclick="toggleShortEmbed('${ch.id}')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs font-medium text-[#38bdf8] transition cursor-pointer">
+                                    <span class="flex items-center gap-1.5">
+                                        <i data-lucide="tv" class="w-3.5 h-3.5"></i>
+                                        ${isEmbedOpen ? 'Hide Short Embed' : (hasVideoId ? 'Watch Embedded Short' : 'Embed a Short URL / ID')}
+                                    </span>
+                                    <i data-lucide="${isEmbedOpen ? 'chevron-up' : 'chevron-down'}" class="w-3.5 h-3.5"></i>
+                                </button>
+                                ${isEmbedOpen ? `
+                                    <div class="mt-2 space-y-2 bg-slate-950/80 p-2.5 rounded-xl border border-slate-800">
+                                        <div class="flex gap-1.5">
+                                            <input type="text" id="inline-vid-${ch.id}" value="${escapeHtml(ch.featuredShortId || '')}" placeholder="Paste Short URL or Video ID..." class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#38bdf8]">
+                                            <button onclick="saveInlineShortId('${ch.id}')" class="px-2.5 py-1.5 rounded-lg bg-[#38bdf8] hover:bg-sky-300 text-slate-950 text-xs font-bold transition cursor-pointer">
+                                                Load
+                                            </button>
+                                        </div>
+                                        ${hasVideoId ? `
+                                            <div class="rounded-xl overflow-hidden border border-slate-700 aspect-[9/16] max-h-72 w-full bg-black">
+                                                <iframe
+                                                    class="w-full h-full"
+                                                    src="https://www.youtube.com/embed/${encodeURIComponent(videoId)}"
+                                                    title="${escapeHtml(ch.name)} Embedded Short"
+                                                    frameborder="0"
+                                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                                    allowfullscreen>
+                                                </iframe>
+                                            </div>
+                                        ` : `
+                                            <p class="text-[11px] text-slate-400 text-center py-3">Paste any <code class="text-slate-300">youtube.com/shorts/...</code> link above to embed it right here.</p>
+                                        `}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card Footer: One-Click Deep-Link Buttons -->
+                    <div class="p-4 pt-0 flex items-center gap-2">
+                        <a href="${escapeHtml(shortsUrl)}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#ff0033] hover:bg-rose-600 text-white text-xs font-semibold shadow-sm transition">
+                            <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>
+                            <span>Open Shorts</span>
+                        </a>
+                        <a href="${escapeHtml(channelUrl)}" target="_blank" rel="noopener noreferrer" title="Open Channel Page" class="inline-flex items-center justify-center p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                            <i data-lucide="external-link" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+                </article>
+                `;
+            }).join('');
+        }
+
+        function toggleShortEmbed(channelId) {
+            openEmbedPreviews[channelId] = !openEmbedPreviews[channelId];
+            renderDashboard();
+        }
+
+        function saveInlineShortId(channelId) {
+            const input = document.getElementById(`inline-vid-${channelId}`);
+            if (!input) return;
+            const extractedId = extractYouTubeVideoId(input.value);
+            const ch = appState.channels.find(c => c.id === channelId);
+            if (ch) {
+                ch.featuredShortId = extractedId;
+                persistState();
+                renderDashboard();
+                showToast(extractedId ? 'Embedded Short updated!' : 'Cleared embedded Short.', 'success');
+            }
+        }
+
+        function updateInlineViews(channelId, rawValue) {
+            const ch = appState.channels.find(c => c.id === channelId);
+            if (!ch) return;
+            ch.views = Math.max(0, parseInt(rawValue, 10) || 0);
+            persistState();
+            renderDashboard();
+            showToast(`Updated views for ${ch.name}`, 'success');
+        }
+
+        function renderViewsBreakdown(totalViews, avgViews) {
+            const sortBy = document.getElementById('sort-select').value;
+            let sorted = [...appState.channels];
+
+            if (sortBy === 'views-desc') {
+                sorted.sort((a, b) => (Number(b.views) || 0) - (Number(a.views) || 0));
+            } else if (sortBy === 'views-asc') {
+                sorted.sort((a, b) => (Number(a.views) || 0) - (Number(b.views) || 0));
+            } else if (sortBy === 'subs-desc') {
+                sorted.sort((a, b) => (parseInt(b.subscribers, 10) || 0) - (parseInt(a.subscribers, 10) || 0));
+            } else if (sortBy === 'name') {
+                sorted.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+            }
+
+            const maxViews = Math.max(...sorted.map(c => Number(c.views) || 0), 1);
+
+            // Render Grid Cards
+            const container = document.getElementById('views-grid-container');
+            container.innerHTML = sorted.map((ch, index) => {
+                const views = Number(ch.views) || 0;
+                const subCount = parseInt(ch.subscribers, 10) || 0;
+                const sharePct = totalViews > 0 ? ((views / totalViews) * 100).toFixed(1) : '0.0';
+                const relativeBarPct = totalViews > 0 ? Math.max(4, Math.round((views / maxViews) * 100)) : 0;
+                const isAboveAvg = views >= avgViews && totalViews > 0;
+                const shortsUrl = buildShortsFeedUrl(normalizeChannelUrl(ch.url, ch.handle));
+
+                return `
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-4 hover:border-slate-700 transition">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <span class="text-[11px] font-semibold text-slate-400">${escapeHtml(ch.handle)}</span>
+                                <h3 class="font-bold text-white text-sm sm:text-base truncate">${escapeHtml(ch.name)}</h3>
+                            </div>
+                            <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${isAboveAvg ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-slate-800 text-slate-300 border border-slate-700'}">
+                                ${isAboveAvg ? 'Above Avg' : `${subCount} ${subCount === 1 ? 'Sub' : 'Subs'}`}
+                            </span>
+                        </div>
+
+                        <!-- Exact View Count + Quick Inline Edit -->
+                        <div class="mt-4">
+                            <div class="flex items-baseline justify-between gap-2">
+                                <div class="text-2xl font-extrabold text-white tracking-tight">${formatExactNumber(views)}</div>
+                            </div>
+                            <div class="text-xs text-slate-400 mt-0.5 flex items-center justify-between">
+                                <span>Total channel views</span>
+                                <span class="font-semibold text-[#38bdf8]">${sharePct}% share</span>
+                            </div>
+                            <div class="mt-2.5 flex items-center gap-1.5">
+                                <input type="number" min="0" value="${views}" aria-label="Edit views for ${escapeHtml(ch.name)}" onchange="updateInlineViews('${ch.id}', this.value)" class="w-full bg-slate-950/90 border border-slate-800 hover:border-slate-700 focus:border-[#38bdf8] rounded-lg px-2.5 py-1 text-xs text-slate-200 focus:outline-none" title="Type view count and press Enter to update">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visual Progress Bar Comparison -->
+                    <div class="space-y-2">
+                        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                            <div class="h-full rounded-full transition-all duration-500" style="width: ${relativeBarPct}%; background-color: ${escapeHtml(ch.accentColor || '#ff0033')}"></div>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] text-slate-400">
+                            <span>${escapeHtml(ch.role || 'Editor')} &bull; ${subCount} ${subCount === 1 ? 'subscriber' : 'subscribers'}</span>
+                            <a href="${escapeHtml(shortsUrl)}" target="_blank" rel="noopener noreferrer" class="text-slate-300 hover:text-white font-medium inline-flex items-center gap-1">
+                                Shorts <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            // Update Chart if active
+            if (activeAnalyticsMode === 'chart') {
+                renderComparisonChart(sorted);
+            }
+        }
+
+        function setAnalyticsMode(mode) {
+            activeAnalyticsMode = mode;
+            const gridEl = document.getElementById('views-grid-container');
+            const chartEl = document.getElementById('views-chart-container');
+            const btnGrid = document.getElementById('btn-view-grid');
+            const btnChart = document.getElementById('btn-view-chart');
+
+            if (mode === 'grid') {
+                gridEl.classList.remove('hidden');
+                chartEl.classList.add('hidden');
+                btnGrid.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#38bdf8] text-slate-950 transition cursor-pointer';
+                btnChart.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer';
+            } else {
+                gridEl.classList.add('hidden');
+                chartEl.classList.remove('hidden');
+                btnChart.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#38bdf8] text-slate-950 transition cursor-pointer';
+                btnGrid.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer';
+                renderDashboard();
+            }
+        }
+
+        function renderComparisonChart(sortedChannels) {
+            const ctx = document.getElementById('viewsComparisonChart').getContext('2d');
+            if (comparisonChart) {
+                comparisonChart.destroy();
+            }
+
+            comparisonChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: sortedChannels.map(c => c.name),
+                    datasets: [{
+                        label: 'Total Channel Views',
+                        data: sortedChannels.map(c => Number(c.views) || 0),
+                        backgroundColor: sortedChannels.map(c => c.accentColor || '#ff0033'),
+                        borderRadius: 10,
+                        maxBarThickness: 64
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0f172a',
+                            titleColor: '#f8fafc',
+                            bodyColor: '#38bdf8',
+                            borderColor: '#334155',
+                            borderWidth: 1,
+                            padding: 12,
+                            callbacks: {
+                                label: (context) => ` Views: ${formatExactNumber(context.raw)}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#cbd5e1', font: { family: 'Inter', weight: '600' } }
+                        },
+                        y: {
+                            grid: { color: 'rgba(51, 65, 85, 0.4)' },
+                            ticks: {
+                                color: '#94a3b8',
+                                callback: (val) => formatCompactNumber(val)
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // =========================================================================
+        // 5. YOUTUBE DATA API v3 LIVE SYNC
+        // =========================================================================
+        async function syncLiveViews() {
+            const apiKey = (appState.apiKey || '').trim();
+            if (!apiKey) {
+                showToast('Add a YouTube Data API v3 Key in "Edit Channels" to fetch live stats, or update views manually.', 'info');
+                openEditModal();
+                return;
+            }
+
+            const syncIcon = document.getElementById('sync-icon');
+            syncIcon.classList.add('animate-spin');
+
+            let updatedCount = 0;
+            try {
+                for (let ch of appState.channels) {
+                    const cleanChannelId = (ch.channelId || '').trim();
+                    const handle = extractHandleFromUrl(ch.url, ch.handle);
+                    let endpoint = '';
+
+                    if (cleanChannelId) {
+                        endpoint = `https://www.googleapis.com/youtube/v3/channels?part=statistics,snippet&id=${encodeURIComponent(cleanChannelId)}&key=${encodeURIComponent(apiKey)}`;
+                    } else if (handle && handle.startsWith('@')) {
+                        endpoint = `https://www.googleapis.com/youtube/v3/channels?part=statistics,snippet&forHandle=${encodeURIComponent(handle)}&key=${encodeURIComponent(apiKey)}`;
+                    } else {
+                        continue;
+                    }
+
+                    const res = await fetch(endpoint);
+                    const data = await res.json();
+
+                    if (data.error) {
+                        throw new Error(data.error.message || 'YouTube API error');
+                    }
+
+                    if (data.items && data.items.length > 0) {
+                        const item = data.items[0];
+                        if (item.statistics) {
+                            ch.views = Number(item.statistics.viewCount) || ch.views;
+                            if (item.statistics.subscriberCount !== undefined) {
+                                ch.subscribers = Number(item.statistics.subscriberCount) || 0;
+                            }
+                            if (item.statistics.videoCount) {
+                                ch.videos = Number(item.statistics.videoCount);
+                            }
+                        }
+                        if (item.id && !ch.channelId) {
+                            ch.channelId = item.id;
+                        }
+                        updatedCount++;
+                    }
+                }
+
+                if (updatedCount > 0) {
+                    appState.lastSynced = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    persistState();
+                    renderDashboard();
+                    showToast(`Synced live stats for ${updatedCount} channel(s)!`, 'success');
+                } else {
+                    showToast('No matching channels found. Verify your handles or Channel IDs.', 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast(`Sync failed: ${err.message}`, 'error');
+            } finally {
+                syncIcon.classList.remove('animate-spin');
+            }
+        }
+
+        // =========================================================================
+        // 6. EDIT MODAL & FORM HANDLING
+        // =========================================================================
+        function openEditModal() {
+            const modal = document.getElementById('edit-modal');
+            document.getElementById('api-key-input').value = appState.apiKey || '';
+
+            const formContainer = document.getElementById('modal-channels-form');
+            formContainer.innerHTML = appState.channels.map((ch, idx) => `
+                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full inline-block" style="background-color: ${escapeHtml(ch.accentColor)}"></span>
+                            Channel Slot #${idx + 1}
+                        </span>
+                        <input type="color" id="edit-color-${idx}" value="${escapeHtml(ch.accentColor || '#ff0033')}" title="Card Accent Color" class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-400 mb-1">Channel Name</label>
+                            <input type="text" id="edit-name-${idx}" value="${escapeHtml(ch.name)}" placeholder="e.g. My Shorts Hub" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#38bdf8]">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-400 mb-1">Manual View Count</label>
+                            <input type="number" id="edit-views-${idx}" value="${Number(ch.views) || 0}" min="0" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#38bdf8]">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-medium text-slate-400 mb-1">Channel URL or @Handle</label>
+                        <input type="text" id="edit-url-${idx}" value="${escapeHtml(ch.url)}" placeholder="https://www.youtube.com/@yourhandle" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#38bdf8]">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-400 mb-1">Channel ID (Optional API)</label>
+                            <input type="text" id="edit-cid-${idx}" value="${escapeHtml(ch.channelId || '')}" placeholder="UC..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#38bdf8]">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-400 mb-1">Featured Short URL or ID</label>
+                            <input type="text" id="edit-vid-${idx}" value="${escapeHtml(ch.featuredShortId || '')}" placeholder="Short URL or Video ID" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#38bdf8]">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-400 mb-1">Subscribers Count</label>
+                            <input type="number" min="0" id="edit-subs-${idx}" value="${parseInt(ch.subscribers, 10) || 0}" placeholder="e.g. 4" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#38bdf8]">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-400 mb-1">Short Description</label>
+                            <input type="text" id="edit-tag-${idx}" value="${escapeHtml(ch.tagline || '')}" placeholder="Channel niche..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#38bdf8]">
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEditModal() {
+            const modal = document.getElementById('edit-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function toggleApiKeyVisibility() {
+            const input = document.getElementById('api-key-input');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        function saveChannelSettings() {
+            appState.apiKey = document.getElementById('api-key-input').value.trim();
+
+            appState.channels = appState.channels.map((ch, idx) => {
+                const name = document.getElementById(`edit-name-${idx}`).value.trim() || `Shorts Channel ${idx + 1}`;
+                const rawUrl = document.getElementById(`edit-url-${idx}`).value.trim();
+                const normalizedUrl = normalizeChannelUrl(rawUrl, ch.handle);
+                const handle = extractHandleFromUrl(normalizedUrl, '');
+                const views = Math.max(0, parseInt(document.getElementById(`edit-views-${idx}`).value, 10) || 0);
+                const channelId = document.getElementById(`edit-cid-${idx}`).value.trim();
+                const featuredShortId = extractYouTubeVideoId(document.getElementById(`edit-vid-${idx}`).value.trim());
+                const subscribers = Math.max(0, parseInt(document.getElementById(`edit-subs-${idx}`).value, 10) || 0);
+                const tagline = document.getElementById(`edit-tag-${idx}`).value.trim();
+                const accentColor = document.getElementById(`edit-color-${idx}`).value;
+
+                return {
+                    ...ch,
+                    name,
+                    url: normalizedUrl,
+                    handle,
+                    views,
+                    channelId,
+                    featuredShortId,
+                    subscribers,
+                    tagline,
+                    accentColor
+                };
+            });
+
+            persistState();
+            closeEditModal();
+            renderDashboard();
+            showToast('Channel configuration saved!', 'success');
+        }
+
+        // =========================================================================
+        // 7. JSON EXPORT / IMPORT & RESET
+        // =========================================================================
+        function exportConfig() {
+            const exportPayload = {
+                exportedAt: new Date().toISOString(),
+                channels: appState.channels
+            };
+            const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'youtube-shorts-channels-backup.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Exported JSON backup!', 'success');
+        }
+
+        function importConfig(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed.channels && Array.isArray(parsed.channels) && parsed.channels.length === 4) {
+                        appState.channels = parsed.channels;
+                        persistState();
+                        renderDashboard();
+                        showToast('Imported 4-channel backup successfully!', 'success');
+                    } else {
+                        showToast('Invalid JSON format: expected 4 channels.', 'error');
+                    }
+                } catch (err) {
+                    showToast('Failed to parse JSON file.', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function resetDemoData() {
+            appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+            openEmbedPreviews = {};
+            persistState();
+            renderDashboard();
+            showToast('Dashboard reset to demo channels.', 'info');
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderDashboard();
+        });
+    </script>
+</body>
+</html>
